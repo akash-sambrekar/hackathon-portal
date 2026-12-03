@@ -5,7 +5,7 @@ Inputs (read with ``task_builder/readers.py``, which ignores unknown fields):
 * unique tasks  - ``task_data_<RES>_unique_tasks.json`` from ``task_builder/build_unique_tasks.py``
 * run config    - e.g. ``wfo_run_configuration 36.json`` (horizon + per-resource shift rules)
 * roster        - optimiser output: ``[{"roster_id", "days": [{"date", "day", "shift", "tasks"}]}]``;
-  ``shift: null`` is a day off, ``tasks`` are unique-task keys (``T1``...)
+  ``shift: "OFF"`` is a day off, ``tasks`` are unique-task keys (``T1``...)
 
 Checks (each broken rule is one ``Violation``; the ``rule`` text is the label shown):
 
@@ -16,7 +16,8 @@ Per shift (resource settings from the run config)
   ``Shift end window``   shift end time inside a shift-end restriction window (bounds inclusive)
   ``Shift length``       length not in ``shift_lengths``, or start->end span differs from the length
   ``Minimum rest``       less than ``minimum_rest_between_consecutive_shifts`` between a shift's end
-                         and the next shift's start (overlapping shifts included)
+                         and the next shift's start, over the whole horizon (so across week
+                         boundaries too, e.g. Sun -> Mon; overlapping shifts included)
 Per planning week (7-day blocks from the horizon start)
   ``Weekly hours``       total shift hours above ``max_working_hours`` (every week, partial too)
   ``Days off``           days off outside ``min_days_off``..``max_days_off`` (full weeks only)
@@ -49,9 +50,11 @@ Times: a shift or task whose end is at or before its start ends the next day.
 
 Input files come from ``task_builder/config.ini`` (the same file the builder uses):
 
-* unique tasks = the builder's output (``[output]`` folder + ``<[input] file stem><suffix>.json``)
-* run config   = ``[resource] run_config_folder`` / ``run_config_file``
-* roster       = ``[roster] folder`` / ``file``
+all files are in ``[data] folder``:
+
+* unique tasks = the builder's output, ``<[input] file stem><[output] suffix>.json``
+* run config   = ``[resource] run_config_file``
+* roster       = ``[roster] file``
 * resource     = ``[resource] name`` if set, else the run configuration's only resource
 
 ``--ini`` picks another config file; ``--tasks``, ``--config``, ``--roster``, ``--resource``

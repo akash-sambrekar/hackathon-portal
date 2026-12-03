@@ -74,13 +74,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -153,13 +153,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -231,13 +231,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -313,13 +313,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -391,13 +391,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -470,13 +470,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -550,13 +550,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -630,13 +630,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -710,13 +710,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -789,13 +789,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -868,13 +868,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -948,13 +948,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -1028,13 +1028,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -1108,13 +1108,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -1183,13 +1183,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -1267,13 +1267,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -1345,13 +1345,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -1419,13 +1419,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -1501,13 +1501,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -1578,13 +1578,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -1652,13 +1652,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -1736,13 +1736,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -1816,13 +1816,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -1895,13 +1895,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -1974,13 +1974,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2049,13 +2049,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2129,13 +2129,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -2213,13 +2213,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2287,13 +2287,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2366,13 +2366,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -2451,13 +2451,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2528,13 +2528,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2606,13 +2606,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -2690,13 +2690,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2766,13 +2766,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2840,13 +2840,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -2923,13 +2923,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -2998,13 +2998,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -3077,13 +3077,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -3157,13 +3157,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -3235,13 +3235,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -3315,13 +3315,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -3400,13 +3400,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -3478,13 +3478,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -3552,13 +3552,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -3637,13 +3637,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -3710,13 +3710,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -3788,13 +3788,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -3868,13 +3868,13 @@
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-06",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -3943,13 +3943,13 @@
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-13",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4018,13 +4018,13 @@
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-20",
         "day": "Sun",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       }
     ]
@@ -4084,13 +4084,13 @@
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-05",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4160,13 +4160,13 @@
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-12",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4238,13 +4238,13 @@
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-19",
         "day": "Sat",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4304,13 +4304,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4378,13 +4378,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4453,13 +4453,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4536,13 +4536,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4617,13 +4617,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4696,13 +4696,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4775,13 +4775,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4851,13 +4851,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -4926,13 +4926,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5010,13 +5010,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5085,13 +5085,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5160,13 +5160,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5242,13 +5242,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5315,13 +5315,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5389,13 +5389,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5475,13 +5475,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5548,13 +5548,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5626,13 +5626,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5709,13 +5709,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5782,13 +5782,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5855,13 +5855,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -5935,13 +5935,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6015,13 +6015,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6090,13 +6090,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6168,13 +6168,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6245,13 +6245,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6317,13 +6317,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6399,13 +6399,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6478,13 +6478,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6557,13 +6557,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6639,13 +6639,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6718,13 +6718,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6796,13 +6796,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6873,13 +6873,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -6948,13 +6948,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7022,13 +7022,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7103,13 +7103,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7178,13 +7178,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7259,13 +7259,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7342,13 +7342,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7421,13 +7421,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7500,13 +7500,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7582,13 +7582,13 @@
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-04",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7660,13 +7660,13 @@
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-11",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7738,13 +7738,13 @@
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-18",
         "day": "Fri",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7812,13 +7812,13 @@
       {
         "date": "2026-12-02",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7891,13 +7891,13 @@
       {
         "date": "2026-12-09",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -7969,13 +7969,13 @@
       {
         "date": "2026-12-16",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8049,13 +8049,13 @@
       {
         "date": "2026-12-02",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-03",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8128,13 +8128,13 @@
       {
         "date": "2026-12-09",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-10",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8206,13 +8206,13 @@
       {
         "date": "2026-12-16",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-17",
         "day": "Thu",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8277,13 +8277,13 @@
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-02",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8356,13 +8356,13 @@
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-09",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8435,13 +8435,13 @@
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-16",
         "day": "Wed",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8505,13 +8505,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8578,13 +8578,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8657,13 +8657,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8735,13 +8735,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8816,13 +8816,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8897,13 +8897,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -8975,13 +8975,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9052,13 +9052,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9132,13 +9132,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9216,13 +9216,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9293,13 +9293,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9374,13 +9374,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9460,13 +9460,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9538,13 +9538,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9611,13 +9611,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9697,13 +9697,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9777,13 +9777,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9855,13 +9855,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -9940,13 +9940,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10018,13 +10018,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10096,13 +10096,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10179,13 +10179,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10258,13 +10258,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10332,13 +10332,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10415,13 +10415,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10495,13 +10495,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10577,13 +10577,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10657,13 +10657,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10735,13 +10735,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10811,13 +10811,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10891,13 +10891,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -10971,13 +10971,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11049,13 +11049,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11133,13 +11133,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11211,13 +11211,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11286,13 +11286,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11371,13 +11371,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11443,13 +11443,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11517,13 +11517,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11598,13 +11598,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11677,13 +11677,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11749,13 +11749,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11828,13 +11828,13 @@
       {
         "date": "2026-11-30",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-01",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11902,13 +11902,13 @@
       {
         "date": "2026-12-07",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-08",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
@@ -11981,13 +11981,13 @@
       {
         "date": "2026-12-14",
         "day": "Mon",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {
         "date": "2026-12-15",
         "day": "Tue",
-        "shift": null,
+        "shift": "OFF",
         "tasks": []
       },
       {

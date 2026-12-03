@@ -51,7 +51,7 @@ def _shift(start="06:00", end="15:00", hours=9):
 
 def _roster(rid=1):
     """Mon-Fri 06:00-15:00 (9 h x 5 = 45 h), Sat+Sun off."""
-    days = [{"date": d, "day": n, "shift": _shift() if i < 5 else None, "tasks": []}
+    days = [{"date": d, "day": n, "shift": _shift() if i < 5 else "OFF", "tasks": []}
             for i, (d, n) in enumerate(DAYS)]
     days[0]["tasks"] = ["T1", "T2"]
     days[1]["tasks"] = ["T3"]
@@ -105,8 +105,8 @@ def _mutate(fn):
     ("weekly hours", lambda d, r: [x.update(shift=_shift("06:00", "16:00", 10)) for x in d[:5]], "Weekly hours"),
     # days off
     ("too few days off", lambda d, r: d[5].update(shift=_shift()), "Days off"),
-    ("too many days off", lambda d, r: d[4].update(shift=None), "Days off"),
-    ("days off not consecutive", lambda d, r: (d[2].update(shift=None), d[5].update(shift=_shift())),
+    ("too many days off", lambda d, r: d[4].update(shift="OFF"), "Days off"),
+    ("days off not consecutive", lambda d, r: (d[2].update(shift="OFF"), d[5].update(shift=_shift())),
      "Consecutive days off"),
     # rest: Mon 20:00-05:00, Tue 06:00 -> 1 h
     ("minimum rest", lambda d, r: d[0].update(shift=_shift("20:00", "05:00"), tasks=[]), "Minimum rest"),
@@ -157,7 +157,7 @@ def test_consecutive_rule_off_when_disabled():
     cfg = copy.deepcopy(CONFIG)
     cfg["resources"][0]["shift_configuration"]["consecutive_day_off"] = False
     r = [_roster()]
-    r[0]["days"][2]["shift"], r[0]["days"][5]["shift"] = None, _shift()
+    r[0]["days"][2]["shift"], r[0]["days"][5]["shift"] = "OFF", _shift()
     assert "Consecutive days off" not in rules(run(r, config=cfg))
 
 
@@ -238,9 +238,8 @@ def test_cli_reads_files_from_ini(tmp_path, capsys):
     for name, data in (("tasks_unique_tasks", TASKS), ("run", CONFIG), ("roster", [_roster()])):
         (tmp_path / "data" / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
     ini = tmp_path / "config.ini"
-    ini.write_text("[input]\nfolder = data\nfile = tasks.json\n[output]\nfolder = data\nsuffix = _unique_tasks\n"
-                   "[resource]\nrun_config_folder = data\nrun_config_file = run.json\n"
-                   "[roster]\nfolder = data\nfile = roster.json\n", encoding="utf-8")
+    ini.write_text("[data]\nfolder = data\n[input]\nfile = tasks.json\n[output]\nsuffix = _unique_tasks\n"
+                   "[resource]\nrun_config_file = run.json\n[roster]\nfile = roster.json\n", encoding="utf-8")
     assert vr.main(["--ini", str(ini)]) == 0
     report = json.loads((tmp_path / "data" / "roster_validation_report.json").read_text(encoding="utf-8"))
     assert report["resource"] == "DRB" and report["valid"] is True
@@ -253,3 +252,24 @@ def test_cli_reads_files_from_ini(tmp_path, capsys):
     ini.write_text(ini.read_text(encoding="utf-8").split("[roster]")[0], encoding="utf-8")
     assert vr.main(["--ini", str(ini)]) == 2
     assert "pass --roster" in capsys.readouterr().err
+
+
+
+def test_rest_checked_across_week_boundary():
+    # two-week horizon: week 1 ends Sun 2026-12-06, week 2 starts Mon 2026-12-07
+    cfg = copy.deepcopy(CONFIG)
+    cfg["PlanningHorizonEnd"] = "2026-12-13T23:59:59"
+    dates = DAYS + [("2026-12-07", "Mon"), ("2026-12-08", "Tue"), ("2026-12-09", "Wed"), ("2026-12-10", "Thu"),
+                    ("2026-12-11", "Fri"), ("2026-12-12", "Sat"), ("2026-12-13", "Sun")]
+    # week 1: Mon+Tue off, Wed-Sat 06:00-15:00, Sun 14:00-23:00 (45 h)
+    # week 2: Mon-Fri 06:00-15:00, Sat+Sun off (45 h) -> Sun 23:00 to Mon 06:00 is only 7 h
+    shifts = ["OFF", "OFF", _shift(), _shift(), _shift(), _shift(), _shift("14:00", "23:00"),
+              _shift(), _shift(), _shift(), _shift(), _shift(), "OFF", "OFF"]
+    r = {"roster_id": 1, "days": [{"date": d, "day": n, "shift": sh, "tasks": []}
+                                  for (d, n), sh in zip(dates, shifts)]}
+    rep = run([r], config=cfg)
+    assert [(v.rule, v.date) for v in rep.violations] == [("Minimum rest", "2026-12-07")], rep.violations
+    assert rep.violations[0].message.startswith("7 h between shift ending 2026-12-06 23:00")
+
+    r["days"][6]["shift"] = _shift("09:00", "18:00")  # Sun ends 18:00 -> Mon 06:00 = exactly 12 h
+    assert run([r], config=cfg).valid

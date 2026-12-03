@@ -64,8 +64,9 @@ is not written to the output:
 Inner week-boundary carryover (IRREGULAR runs) only moves tasks between weeks
 for solving; it does not add or remove tasks, so it does not change this list.
 
-Input folder/file, output folder/suffix and the resource settings are read
-from ``config.ini``; the output file name is ``<input stem><suffix>.json``.
+``config.ini`` names one data folder (``[data] folder``) and the files in it:
+input file, output suffix and the resource settings. The output is written to
+the same folder as ``<input stem><suffix>.json``.
 
 Usage::
 
@@ -130,27 +131,28 @@ def _parser(config_path: str) -> tuple[configparser.ConfigParser, str]:
 
 
 def read_paths(config_path: str = DEFAULT_CONFIG) -> ConfigPaths:
-    """Resolve every file named in config.ini; relative folders are against its folder."""
+    """Resolve every file named in config.ini. All files live in ``[data] folder``
+    (relative to config.ini's own folder; default: that folder)."""
     cfg, base = _parser(config_path)
+    folder = os.path.join(base, cfg.get("data", "folder", fallback=".").strip() or ".")
 
-    def path(section, folder_key, file):
-        return os.path.normpath(os.path.join(base, cfg.get(section, folder_key, fallback="."), file))
+    def path(file):
+        return os.path.normpath(os.path.join(folder, file))
 
     in_file = cfg.get("input", "file")
     paths = ConfigPaths(
-        input=path("input", "folder", in_file),
-        output=path("output", "folder",
-                    output_name(in_file, cfg.get("output", "suffix", fallback="_unique_tasks"))),
+        input=path(in_file),
+        output=path(output_name(in_file, cfg.get("output", "suffix", fallback="_unique_tasks"))),
     )
     if cfg.has_section("resource"):
         run_file = cfg.get("resource", "run_config_file", fallback="").strip()
         if not run_file:
             raise ValueError("[resource] run_config_file is required")
-        paths.run_config = path("resource", "run_config_folder", run_file)
+        paths.run_config = path(run_file)
         paths.resource = cfg.get("resource", "name", fallback="").strip() or None
     roster_file = cfg.get("roster", "file", fallback="").strip()
     if roster_file:
-        paths.roster = path("roster", "folder", roster_file)
+        paths.roster = path(roster_file)
     return paths
 
 

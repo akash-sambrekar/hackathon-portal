@@ -150,19 +150,20 @@ ROSTERS = [
     {"roster_id": 1, "employee_code": None, "days": [
         {"date": "2026-11-30", "day": "Mon", "shift": {"start": "21:30", "end": "06:30", "shift_length_hours": 9},
          "tasks": ["T2", "T3"], "ot_hours": 0},
-        {"date": "2026-12-01", "day": "Tue", "shift": None, "tasks": []},
-        {"date": "2026-12-02", "day": "Wed"},  # no shift / tasks keys = day off
+        {"date": "2026-12-01", "day": "Tue", "shift": "OFF", "tasks": []},
+        {"date": "2026-12-02", "day": "Wed"},  # no shift / tasks keys = day off (older files)
+        {"date": "2026-12-03", "day": "Thu", "shift": None},  # null = day off (older files)
     ]},
 ]
 
 
 def test_read_rosters():
     (r,) = readers.read_rosters(ROSTERS)
-    assert r.roster_id == 1 and len(r.days) == 3
-    d0, d1, d2 = r.days
+    assert r.roster_id == 1 and len(r.days) == 4
+    d0, d1, d2, d3 = r.days
     assert (d0.date, d0.day, d0.tasks, d0.is_off) == (date(2026, 11, 30), "Mon", ["T2", "T3"], False)
     assert d0.shift == readers.Shift("21:30", "06:30", 9)
-    assert d1.is_off and d1.tasks == [] and d2.is_off
+    assert d1.is_off and d1.shift is None and d1.tasks == [] and d2.is_off and d3.is_off
 
 
 def test_read_rosters_keeps_tasks_on_day_off():
@@ -174,6 +175,7 @@ def test_read_rosters_keeps_tasks_on_day_off():
 @pytest.mark.parametrize("mutate, message", [
     (lambda r: r[0]["days"][0]["shift"].pop("end"), "missing required field 'end'"),
     (lambda r: r[0]["days"][0].update(date="30-11-2026"), "YYYY-MM-DD"),
+    (lambda r: r[0]["days"][1].update(shift="LEAVE"), "expected a shift object or 'OFF'"),
 ])
 def test_read_rosters_errors(mutate, message):
     data = copy.deepcopy(ROSTERS)

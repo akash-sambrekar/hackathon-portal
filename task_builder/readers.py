@@ -285,7 +285,7 @@ class Shift:
 class RosterDay:
     date: date
     day: str
-    shift: Shift | None  # None = day off
+    shift: Shift | None  # None = day off ("OFF" in the file)
     tasks: list[str]     # unique-task keys, e.g. ["T2", "T3"]
 
     @property
@@ -299,9 +299,13 @@ class Roster:
     days: list[RosterDay]
 
 
+DAY_OFF = "OFF"
+
+
 def read_rosters(source: Any) -> list[Roster]:
     """Read a roster file: a list of ``{"roster_id", "days": [{"date", "day", "shift", "tasks"}]}``.
-    ``shift`` null (or absent) is a day off. Tasks on a day off are kept as given (the
+    ``shift: "OFF"`` is a day off (``RosterDay.shift`` is then None); for older files null or a
+    missing ``shift`` is read the same way. Any other text is an error. Tasks on a day off are kept as given (the
     roster validator reports them, as it does duplicate ``roster_id``s). Extra fields (e.g. ``employee_code``, ``ot_hours``)
     are ignored."""
     data, src = _load(source)
@@ -314,7 +318,10 @@ def read_rosters(source: Any) -> list[Roster]:
             dw = f"{w}.days[{j}]"
             s = _get(d, "shift", dw, None)
             shift = None
-            if s is not None:
+            if isinstance(s, str):
+                if s.strip().upper() != DAY_OFF:
+                    raise ValueError(f"{dw}.shift: expected a shift object or {DAY_OFF!r}, got {s!r}")
+            elif s is not None:
                 shift = Shift(
                     start=_hhmm(_get(s, "start", f"{dw}.shift"), f"{dw}.shift.start"),
                     end=_hhmm(_get(s, "end", f"{dw}.shift"), f"{dw}.shift.end"),

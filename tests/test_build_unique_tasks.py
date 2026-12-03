@@ -76,10 +76,10 @@ def test_run_reads_config_and_writes_output(tmp_path):
     (tmp_path / "in").mkdir()
     (tmp_path / "in" / "task_data_TEST.json").write_text(json.dumps(DATA), encoding="utf-8")
     cfg = tmp_path / "config.ini"
-    cfg.write_text("[input]\nfolder = in\nfile = task_data_TEST.json\n"
-                   "[output]\nfolder = out\nsuffix = _unique_tasks\n", encoding="utf-8")
+    cfg.write_text("[data]\nfolder = in\n[input]\nfile = task_data_TEST.json\n"
+                   "[output]\nsuffix = _unique_tasks\n", encoding="utf-8")
     out = but.run(str(cfg))
-    assert out == str(tmp_path / "out" / "task_data_TEST_unique_tasks.json")
+    assert out == str(tmp_path / "in" / "task_data_TEST_unique_tasks.json")  # same folder as the input
     result = json.loads(open(out, encoding="utf-8").read())
     assert result["PlanningHorizon"] == DATA["PlanningHorizon"]
     assert len(result["UniqueTasks"]) == 3
@@ -179,7 +179,7 @@ def test_read_config_resource_section(tmp_path):
                     "shift_end_restrictions": [{"start_time": "23:30", "end_time": "04:00"}]},
                 "shift_policy": policy}},
         ]}), encoding="utf-8")
-    cfg.write_text("[input]\nfile = a.json\n[resource]\nname = DRB\nrun_config_folder = run\n"
+    cfg.write_text("[data]\nfolder = run\n[input]\nfile = a.json\n[resource]\nname = DRB\n"
                    "run_config_file = run config.json\ninclude_soft = false\n",
                    encoding="utf-8")
     r = but.read_config(str(cfg))[2]
