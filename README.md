@@ -10,35 +10,48 @@ export PORTAL_ADMIN_PASSWORD='choose-one'   # or .streamlit/secrets.toml (see th
 streamlit run app.py
 ```
 
-Optional env vars: `PORTAL_DATA_DIR` (default `./data`), `PORTAL_TZ` (default `Asia/Kolkata`; weeks run Mon 00:00 to Sun 23:59 in this zone).
+Optional env vars: `PORTAL_DATA_DIR` (default `./data`), `PORTAL_TZ` (default `Asia/Kolkata`; the daily submission count resets at 00:00 in this zone).
 
 ## Organiser setup (Admin page)
 
-1. **Datasets**: give a name (e.g. D1), upload `tasks_json` and `wfo_run_configuration_json`, set the time limit. Datasets can be hidden or published; saving the same name replaces its files.
+1. **Datasets**: give a name (e.g. D1), upload the unique-task JSON (`task_data_<RES>_unique_tasks.json`) and the run configuration (`wfo_run_configuration <n>.json`, exactly one resource), set the time limit. Datasets can be hidden or published; saving the same name replaces its files.
 2. **Teams**: add each team and send it the access code (shown once; "New code" resets it).
-3. **Settings**: submissions per team per week (default 1) and an open/closed switch.
+3. **Settings**: submissions per team per day (default 10) and an open/closed switch.
 
 ## Participant flow
 
-Sign in with team + code, then upload `shifts.csv` and `assignments.csv` for any datasets. Unreadable files (missing columns, empty, half a pair) are rejected **without** using the weekly slot. Everything else is validated, recorded and shown with each broken rule (downloadable as CSV). "My submissions" keeps the history.
+Sign in with team + code, download each dataset's unique-task and run-configuration JSON, then upload one roster JSON per dataset you want scored, in this format:
+
+```json
+[
+  {"roster_id": 1, "days": [
+    {"date": "2026-11-30", "day": "Mon",
+     "shift": {"start": "21:30", "end": "06:30", "shift_length_hours": 9},
+     "tasks": ["T2", "T157", "T313"]},
+    {"date": "2026-12-05", "day": "Sat", "shift": "OFF", "tasks": []}
+  ]}
+]
+```
+
+One entry per employee; every horizon date once; `"shift": "OFF"` is a day off; `tasks` are keys of the unique-task file. Unreadable files (not JSON, wrong shape, missing fields, empty list) are rejected **without** counting towards the day's submissions. Everything else is validated, recorded and shown with each broken rule (downloadable as CSV). "My submissions" keeps the history.
 
 ## Scoring
 
-- Valid = no broken rule. Coverage = tasks fully staffed / tasks starting inside the horizon. Headcount = distinct employees.
+- Valid = no broken rule. Coverage = tasks fully staffed / all tasks in the unique-task file. Headcount = rosters with at least one shift.
 - Per dataset: each team's best valid result; coverage ↓, headcount ↑, then earlier submission wins (run time isn't measured because only output files are uploaded).
 - Overall: average coverage over all published datasets (none valid = 0%), then total headcount over datasets qualified on.
 
-## Rules checked (`validator.py`)
+## Rules checked (`validate_roster.py`)
 
-Shift length (incl. half-hour steps), start on :00/:30, forbidden start/end windows (inclusive, cross midnight), one shift per day, exact weekly hours per Mon–Sun week, days-off range, consecutive days off, minimum rest (across weeks; wraps around for CYCLIC), calendar day off, identical weekly pattern for CYCLIC, task inside one of the employee's shifts, no overlapping tasks per person, resource match, unknown/out-of-horizon tasks, duplicate rows.
+Every horizon date once per roster with the right weekday, unique roster ids; shift start/end outside the restricted windows (inclusive, cross midnight); allowed shift length matching the start–end span; minimum rest between shifts; weekly hours per 7-day week from the horizon start; days-off range and consecutive days off (full weeks); no tasks on a day off, unknown or duplicate tasks; each task fully inside its shift; no overlapping tasks and at least 5 minutes between tasks in a shift. Over-assigned tasks are a warning only.
 
-Same validator from the command line (you can share this file with participants):
+Same validator from the command line:
 
 ```bash
-python validator.py tasks.json config.json shifts.csv assignments.csv
+python validate_roster.py --tasks unique_tasks.json --config run_configuration.json --roster roster.json
 ```
 
-Admin → Submissions has **Rescore** to re-run all stored submissions after a validator or dataset change, and **Delete** to free a team's weekly slot.
+Uploaded rosters are validated in memory and **not stored**; only the scores and broken rules are saved. So results can't be rescored after a rule or dataset change (teams resubmit). Admin → Submissions has **Delete** to give a team back one submission for that day.
 
 ## Tests and sample data
 

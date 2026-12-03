@@ -66,6 +66,11 @@ def week_key(dt: datetime) -> str:
     return f"{y}-W{w:02d}"
 
 
+def day_key(dt: datetime) -> str:
+    """Calendar date in TZ, e.g. 2026-12-03; matches the date part of ``submitted_at``."""
+    return dt.astimezone(TZ).date().isoformat()
+
+
 @contextmanager
 def conn():
     os.makedirs(DATA_DIR, exist_ok=True)
@@ -177,32 +182,33 @@ def dataset_files(name: str) -> tuple[str, str]:
 
 
 # ---- submissions ----------------------------------------------------------- #
-def submissions_this_week(team_id: int, wk: str) -> int:
+def _result_values(res) -> tuple:
+    """(valid, coverage, tasks_covered, tasks_total, headcount, n_violations, violations_json,
+    warnings_json, by_resource_json) from a roster_rules.Result."""
+    return (int(res.valid), res.coverage, res.tasks_covered, res.tasks_total, res.headcount,
+            res.n_violations, json.dumps(res.violations[:5000]), json.dumps(res.warnings),
+            json.dumps(res.by_resource))
+
+
+def submissions_on_day(team_id: int, day: str) -> int:
+    """Submissions on a calendar day (``day_key``); ``submitted_at`` is stored in TZ."""
     with conn() as c:
-        return c.execute("SELECT COUNT(*) FROM submissions WHERE team_id=? AND week_key=?",
-                         (team_id, wk)).fetchone()[0]
+        return c.execute("SELECT COUNT(*) FROM submissions WHERE team_id=? AND substr(submitted_at, 1, 10)=?",
+                         (team_id, day)).fetchone()[0]
 
 
-def record_submission(team_id: int, note: str, results: list[tuple[dict, object, dict[str, bytes]]]) -> int:
-    """results: list of (dataset_row, validator.Result, {"shifts.csv": bytes, "assignments.csv": bytes})."""
+def record_submission(team_id: int, note: str, results: list[tuple[dict, object]]) -> int:
+    """results: list of (dataset_row, roster_rules.Result). Only scores are stored, never the uploaded files."""
     ts = now()
     with conn() as c:
         cur = c.execute("INSERT INTO submissions(team_id, submitted_at, week_key, note) VALUES(?,?,?,?)",
                         (team_id, ts.isoformat(), week_key(ts), note))
         sid = cur.lastrowid
-        for ds, res, files in results:
+        for ds, res in results:
             c.execute("""INSERT INTO results(submission_id, dataset_id, valid, coverage, tasks_covered, tasks_total,
                          headcount, n_violations, violations_json, warnings_json, by_resource_json)
                          VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-                      (sid, ds["id"], int(res.valid), res.coverage, res.tasks_covered, res.tasks_total,
-                       res.headcount, len(res.violations),
-                       json.dumps([v.as_dict() for v in res.violations[:5000]]),
-                       json.dumps(res.warnings), json.dumps(res.by_resource)))
-            d = os.path.join(DATA_DIR, "submissions", f"team_{team_id}", f"sub_{sid}", ds["name"])
-            os.makedirs(d, exist_ok=True)
-            for fname, data in files.items():
-                with open(os.path.join(d, fname), "wb") as f:
-                    f.write(data)
+                      (sid, ds["id"], *_result_values(res)))
     return sid
 
 
@@ -211,7 +217,7 @@ def delete_submission(sid: int) -> None:
         r = c.execute("SELECT team_id FROM submissions WHERE id=?", (sid,)).fetchone()
         c.execute("DELETE FROM results WHERE submission_id=?", (sid,))
         c.execute("DELETE FROM submissions WHERE id=?", (sid,))
-    if r:
+    if r:  # files left by older versions that stored uploads
         shutil.rmtree(os.path.join(DATA_DIR, "submissions", f"team_{r['team_id']}", f"sub_{sid}"), ignore_errors=True)
 
 
@@ -234,17 +240,3 @@ def list_submissions() -> list[dict]:
             SELECT s.*, t.name AS team, COUNT(r.id) AS n_datasets, SUM(r.valid) AS n_valid
             FROM submissions s JOIN teams t ON t.id = s.team_id LEFT JOIN results r ON r.submission_id = s.id
             GROUP BY s.id ORDER BY s.submitted_at DESC""")]
-
-
-def submission_files(team_id: int, sid: int, dataset: str) -> dict[str, str]:
-    d = os.path.join(DATA_DIR, "submissions", f"team_{team_id}", f"sub_{sid}", dataset)
-    return {f: os.path.join(d, f) for f in ("shifts.csv", "assignments.csv")}
-
-
-def update_result(result_id: int, res) -> None:
-    with conn() as c:
-        c.execute("""UPDATE results SET valid=?, coverage=?, tasks_covered=?, tasks_total=?, headcount=?,
-                     n_violations=?, violations_json=?, warnings_json=?, by_resource_json=? WHERE id=?""",
-                  (int(res.valid), res.coverage, res.tasks_covered, res.tasks_total, res.headcount,
-                   len(res.violations), json.dumps([v.as_dict() for v in res.violations[:5000]]),
-                   json.dumps(res.warnings), json.dumps(res.by_resource), result_id))

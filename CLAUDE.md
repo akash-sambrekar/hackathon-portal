@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Streamlit portal for a rostering hackathon (minimum ground-staff headcount). Teams upload `shifts.csv` + `assignments.csv` per dataset; the portal validates them against the dataset's rules, stores the results, and shows per-dataset and overall leaderboards. Two people maintain this repo, so keep changes small, tested, and explained in commit messages.
+Streamlit portal for a rostering hackathon (minimum ground-staff headcount). Each dataset is a unique-task JSON + a run-configuration JSON; teams upload one roster JSON per dataset (the `output_roster.json` format); the portal validates it with `validate_roster.py`, stores the results, and shows per-dataset and overall leaderboards. Two people maintain this repo, so keep changes small, tested, and explained in commit messages.
 
 ## Commands
 
@@ -12,7 +12,7 @@ python -m venv .venv
 
 .\.venv\Scripts\python.exe -m streamlit run app.py          # app at http://localhost:8501
 .\.venv\Scripts\python.exe -m pytest -q tests               # run before every commit
-.\.venv\Scripts\python.exe validator.py tasks.json config.json shifts.csv assignments.csv   # CLI validator
+.\.venv\Scripts\python.exe validator.py tasks.json config.json shifts.csv assignments.csv   # old CSV validator (no longer used by the app)
 .\.venv\Scripts\python.exe tools/make_sample.py sample_data/dataset_A                       # regenerate sample data
 .\.venv\Scripts\python.exe tools/make_sample.py sample_data/dataset_B --cyclic --seed 11
 .\.venv\Scripts\python.exe task_builder/build_unique_tasks.py                         # turnarounds -> unique tasks JSON (reads task_builder/config.ini)
@@ -25,10 +25,12 @@ python -m venv .venv
 | File | Role |
 |---|---|
 | `app.py` | Streamlit UI. Sidebar radio over `PAGES`: Leaderboards, Submit, My submissions, Admin (tabs: Teams, Datasets, Submissions, Settings). |
-| `validator.py` | **The competition rules.** Pure Python, no Streamlit; also a standalone CLI shared with participants. `load_dataset()` → `Dataset`; `validate()` → `Result`. |
+| `roster_rules.py` | **What the app calls to validate.** Glue around `validate_roster.py`: `load_dataset(tasks, config)` → `Dataset` (run config must list exactly one resource), `check_format(bytes)` (raises `FormatError`), `evaluate(ds, roster)` → `Result` with the fields `store.py` and `leaderboard.py` use. |
+| `validator.py` | The old CSV rules (`shifts.csv` + `assignments.csv`). No longer used by the app; kept with its tests and `sample_data/`. |
 | `leaderboard.py` | Ranking (pandas). `per_dataset()` and `overall()`. |
 | `store.py` | SQLite + files under `DATA_DIR` (teams, datasets, submissions, results, settings). |
-| `tests/test_validator.py` | Pytest suite built on `sample_data/dataset_A` (standard) and `dataset_B` (CYCLIC). |
+| `tests/test_roster_rules.py` | Tests for `roster_rules.py` (inline data from `test_validate_roster.py`), a store round trip (checks no upload is written to disk), the daily limit, and the real DRB roster (skipped if absent). |
+| `tests/test_validator.py` | Tests for the old CSV `validator.py`, on `sample_data/dataset_A` (standard) and `dataset_B` (CYCLIC). |
 | `tools/make_sample.py` | Generates a synthetic dataset plus a naive valid roster. |
 | `validate_roster.py` | Validates an optimiser roster (`output_roster.json`) against the run configuration and the unique-task file. See "Roster validator" below. Not the portal's `validator.py`. |
 | `tests/test_validate_roster.py` | One test per roster rule (inline data); the last test checks the real roster and is skipped if the files are absent. |
@@ -83,32 +85,29 @@ python -m venv .venv
 - Current DRB roster: VALID, headcount 51, 788/805 tasks fully staffed, 17 unassigned (the UI's `UNASSIGNED`); resources 1555/1588 (33 unassigned); utilization 40.5% (2974.58 task h of 7344 h = 51 x 48 x 3). It sits exactly on the limits for rest (12 h), weekly hours (48 h), task-at-shift-boundary and the 5-minute task gap (34 pairs), so inclusive bounds matter.
 - Adding a rule: emit a `Violation` in `validate()`, add a mutation case to `test_rule_detected`, and update the module docstring and this list.
 
-## Competition rules (`validator.py`)
+## Competition rules (`roster_rules.py` + `validate_roster.py`)
 
-- Each broken rule is a `Violation(rule, message, resource=, employee=, date=)`. The `rule` string (e.g. `"Shift length"`, `"Minimum rest"`, `"Weekly hours"`) is the label participants see and that tests assert on, so don't rename existing labels casually.
-- A roster is **valid** only if it has zero violations. `FormatError` is only for files that can't be read at all (missing columns, empty, half a pair). The app rejects those *without* using up the team's weekly slot.
-- Input columns are fixed: `SHIFT_COLUMNS` and `ASSIGN_COLUMNS` at the top of `validator.py`. Changing them breaks every participant's output, so treat that as a breaking change.
-- Per-resource parameters (shift lengths, forbidden windows, weekly hours, days off, rest, …) come from the dataset's config JSON via `ResourceRules`, not from constants in the code.
+- Dataset (Admin → Datasets): a unique-task JSON (`task_data_<RES>_unique_tasks.json`) and a run configuration (`wfo_run_configuration <n>.json`) listing exactly one resource. Stored as `tasks.json` / `config.json` under `DATA_DIR/datasets/<name>/`.
+- Submission: one roster JSON per dataset. It is validated in memory and **never written to disk** (to avoid data pile-up); only the result row is stored. Changing the roster format breaks every participant's output, so treat it as a breaking change.
+- A roster is **valid** only if `validate_roster.validate()` reports zero violations. `roster_rules.FormatError` is only for files that can't be read at all (not JSON, wrong shape, missing required field, empty list). The app rejects those *without* counting them towards the team's daily limit.
+- Stored violations are `validate_roster.Violation` dicts (`rule, message, roster_id, date, task`); the first 5000 are kept, `n_violations` is the full count. The `validate_roster` summary (`stats`) is stored inside `by_resource_json` under the resource name and shown as metrics.
+- There is no Rescore: with no stored rosters, results keep the score they got at submission time. Datasets in the old format show an error in Admin → Datasets.
 
-**Adding or changing a rule:**
-1. Edit `validate()` in `validator.py` and emit a `Violation` with a clear `rule` label.
-2. Add a test in `tests/test_validator.py`: copy the pattern of mutating the baseline `shifts`/`assigns` fixtures, then `assert "<Rule label>" in rules(r)`. Also check `test_baseline_valid` and `test_cyclic_baseline_valid` still pass; if they don't, the sample roster in `tools/make_sample.py` needs updating too.
-3. Update the "Rules checked" list in `README.md`.
-4. After deploying, an organiser must click **Admin → Submissions → Rescore** so stored submissions are re-checked with the new rule.
+**Adding or changing a rule:** follow "Adding a rule" under the roster validator above. Results already recorded are not re-checked; tell teams to resubmit if scores should reflect the new rule.
 
 ## Scoring (`leaderboard.py`)
 
-- Coverage = tasks fully staffed / tasks starting inside the horizon. Headcount = distinct employees.
+- Coverage = tasks fully staffed / all tasks in the unique-task file (including the extra-day hard/soft tasks). Headcount = rosters with at least one shift. Both come from `validate_roster`'s summary via `roster_rules.evaluate()`.
 - Per dataset: each team's best valid result, ranked by coverage desc, then headcount asc, then earlier submission.
 - Overall: average coverage over **active** datasets (no valid result counts as 0%), then total headcount over the datasets the team qualified on, then the latest counted submission time.
 - If you change scoring, update both the module docstring and the README "Scoring" section.
 
 ## Storage and config (`store.py`)
 
-- `DATA_DIR` = `$PORTAL_DATA_DIR` or `./data`; it holds `portal.db`, `datasets/<name>/{tasks,config}.json`, and `submissions/team_<id>/sub_<id>/<dataset>/*.csv`.
+- `DATA_DIR` = `$PORTAL_DATA_DIR` or `./data`; it holds `portal.db` and `datasets/<name>/{tasks,config}.json`. Uploaded rosters are not stored (a `submissions/` folder only exists from older versions; deleting a submission or team removes its files).
 - Schema is `CREATE TABLE IF NOT EXISTS` with no migrations. Adding a column needs an explicit `ALTER TABLE` path, or existing databases will break.
 - Always use parameterised SQL (`?` placeholders).
-- Weeks are ISO weeks (Mon 00:00 to Sun 23:59) in `$PORTAL_TZ` (default `Asia/Kolkata`). Settings: `weekly_limit` (default 1) and `open`.
+- Submission limit is per team per calendar day (00:00 to 23:59) in `$PORTAL_TZ` (default `Asia/Kolkata`), counted on the date part of `submitted_at` (`store.submissions_on_day`). Settings: `daily_limit` (default 10) and `open`. The old `weekly_limit` setting is ignored; `week_key` is still written to `submissions` and shown in Admin.
 - Team access codes are stored only as salted PBKDF2 hashes; the plain code is shown once.
 - Admin password: `admin_password` in `.streamlit/secrets.toml`, falling back to the `PORTAL_ADMIN_PASSWORD` env var.
 
@@ -121,5 +120,5 @@ python -m venv .venv
 ## Don'ts
 
 - Never commit `.streamlit/secrets.toml`, `.env`, `data/`, or any `*.db` (all git-ignored). Never put passwords or team codes in code, docs, or commit messages.
-- Don't add Streamlit-specific code to `validator.py`: participants run it on its own.
+- Don't add Streamlit-specific code to `validate_roster.py`, `roster_rules.py` or `validator.py`: they must run without Streamlit.
 - Don't add dependencies without adding them to `requirements.txt`.

@@ -14,8 +14,8 @@ import pandas as pd
 import streamlit as st
 
 import leaderboard
+import roster_rules
 import store
-import validator
 
 st.set_page_config(page_title="Rostering Hackathon", page_icon="🛫", layout="wide")
 store.init()
@@ -35,7 +35,7 @@ def admin_password() -> str | None:
 @st.cache_resource(show_spinner="Loading dataset…")
 def load_ds(name: str, mtime: float):
     tasks, config = store.dataset_files(name)
-    return validator.load_dataset(tasks, config)
+    return roster_rules.load_dataset(tasks, config)
 
 
 def get_ds(name: str):
@@ -44,24 +44,48 @@ def get_ds(name: str):
     return load_ds(name, mtime)
 
 
-def weekly_limit() -> int:
-    return int(store.get_setting("weekly_limit", "1"))
+DEFAULT_DAILY_LIMIT = 10
+
+
+def daily_limit() -> int:
+    return int(store.get_setting("daily_limit", str(DEFAULT_DAILY_LIMIT)))
 
 
 def submissions_open() -> bool:
     return store.get_setting("open", "1") == "1"
 
 
-def week_reset_text() -> str:
-    n = store.now()
-    nxt = (n - timedelta(days=n.weekday())).replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=7)
+def day_reset_text() -> str:
+    nxt = store.now().replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
     return f"{nxt:%a %d %b %Y, %H:%M} ({store.TZ.key})"
 
 
+VIOLATION_COLUMNS = ["rule", "roster_id", "date", "task", "message"]
+
+
 def violations_df(rows: list[dict]) -> pd.DataFrame:
+    """Broken rules as a table; known columns first, then any others the rows carry."""
     if not rows:
-        return pd.DataFrame(columns=["rule", "resource", "employee", "date", "message"])
-    return pd.DataFrame(rows)[["rule", "resource", "employee", "date", "message"]]
+        return pd.DataFrame(columns=VIOLATION_COLUMNS)
+    df = pd.DataFrame(rows)
+    first = [c for c in VIOLATION_COLUMNS if c in df.columns]
+    return df[first + [c for c in df.columns if c not in first]]
+
+
+def show_stats(stats: dict) -> None:
+    """Summary from validate_roster (tasks, staff, utilization)."""
+    t, r, u = stats["tasks"], stats["resources"], stats["utilization"]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Tasks fully staffed", f"{t['fully_staffed']} / {t['total']}",
+              help=f"{t['partially_staffed']} partially staffed, {t['unassigned']} unassigned")
+    c2.metric("Staff assigned", f"{r['assigned']} / {r['required']}",
+              help="Required = sum of task demand; staff beyond a task's demand isn't counted"
+                   + (f" ({r['over_assigned']} over-assigned)" if r["over_assigned"] else ""))
+    c3.metric("Utilization", f"{u['utilization_pct']}%",
+              help=f"{u['task_hours']} task h / {u['available_hours']} available h "
+                   f"(headcount x {u['max_working_hours_per_week']} h x {u['weeks']} weeks)")
+    c4.metric("Shift utilization", f"{u['shift_utilization_pct']}%",
+              help=f"{u['task_hours']} task h / {u['rostered_shift_hours']} rostered shift h")
 
 
 def show_result(ds_name: str, r: dict, key: str) -> None:
@@ -70,7 +94,10 @@ def show_result(ds_name: str, r: dict, key: str) -> None:
                      f"({r['tasks_covered']}/{r['tasks_total']}) · headcount {r['headcount']}",
                      expanded=not r["valid"]):
         by_res = json.loads(r["by_resource_json"]) if isinstance(r.get("by_resource_json"), str) else r.get("by_resource", {})
-        if by_res:
+        stats = [v["stats"] for v in by_res.values() if isinstance(v, dict) and "stats" in v]
+        if stats:
+            show_stats(stats[0])
+        elif by_res:
             st.dataframe(pd.DataFrame([{"Resource": k, "Tasks covered": v["tasks_covered"],
                                         "Tasks total": v["tasks_total"], "Headcount": v["headcount"]}
                                        for k, v in sorted(by_res.items())]),
@@ -88,6 +115,19 @@ def show_result(ds_name: str, r: dict, key: str) -> None:
                 st.caption(f"Showing 500 of {len(df)}. Download the full list below.")
             st.download_button("Download broken rules (CSV)", df.to_csv(index=False).encode(),
                                file_name=f"{ds_name}_violations.csv", key=f"dl_{key}")
+
+
+ROSTER_EXAMPLE = """[
+  {
+    "roster_id": 1,
+    "days": [
+      {"date": "2026-11-30", "day": "Mon",
+       "shift": {"start": "21:30", "end": "06:30", "shift_length_hours": 9},
+       "tasks": ["T2", "T157", "T313"]},
+      {"date": "2026-12-05", "day": "Sat", "shift": "OFF", "tasks": []}
+    ]
+  }
+]"""
 
 
 # --------------------------------------------------------------------------- #
@@ -158,89 +198,89 @@ def page_submit():
             show_result(name, r, key=f"new_{sid}_{name}")
         st.divider()
 
-    wk = store.week_key(store.now())
-    used = store.submissions_this_week(team["id"], wk)
-    limit = weekly_limit()
+    day = store.day_key(store.now())
+    used = store.submissions_on_day(team["id"], day)
+    limit = daily_limit()
     left = max(0, limit - used)
-    st.info(f"Evaluated submissions this week: **{used} / {limit}**. The count resets {week_reset_text()}. "
-            "Files that can't be read (missing columns, empty file) are rejected without using your submission.")
+    st.info(f"Evaluated submissions today: **{used} / {limit}**. The count resets {day_reset_text()}. "
+            "Files that can't be read (not JSON, not in the roster format, empty) are rejected without "
+            "counting towards the limit.")
 
     with st.expander("Download dataset files"):
+        st.caption("Each dataset has a unique-task file (tasks keyed `T1`, `T2`, …) and a run configuration "
+                   "(planning horizon and shift rules).")
         for d in datasets:
             tasks, config = store.dataset_files(d["name"])
             c1, c2, c3 = st.columns([2, 2, 2])
             c1.write(f"**{d['name']}**" + (f" · time limit {d['time_limit_s']} s" if d["time_limit_s"] else ""))
-            c2.download_button("tasks.json", open(tasks, "rb").read(), file_name=f"{d['name']}_tasks.json",
-                               key=f"t_{d['id']}")
-            c3.download_button("config.json", open(config, "rb").read(), file_name=f"{d['name']}_config.json",
-                               key=f"c_{d['id']}")
+            c2.download_button("Unique tasks JSON", open(tasks, "rb").read(),
+                               file_name=f"{d['name']}_unique_tasks.json", key=f"t_{d['id']}")
+            c3.download_button("Run configuration JSON", open(config, "rb").read(),
+                               file_name=f"{d['name']}_run_configuration.json", key=f"c_{d['id']}")
 
     if not submissions_open():
         st.warning("Submissions are closed.")
         return
     if left == 0:
-        st.warning("You have used this week's submission. You can submit again after the reset.")
+        st.warning("You have used today's submissions. You can submit again after the reset.")
         return
 
-    st.write("Upload `shifts.csv` and `assignments.csv` for each dataset you want scored. "
+    st.write("Upload one roster JSON for each dataset you want scored. "
              "Datasets you leave empty keep your earlier best result.")
+    with st.expander("Roster file format"):
+        st.markdown("A list with one entry per employee. Each entry lists every day of the planning horizon "
+                    'once; `"shift": "OFF"` is a day off, and `tasks` holds keys of the dataset\'s unique-task '
+                    "file. A shift or task whose end is at or before its start ends the next day.")
+        st.code(ROSTER_EXAMPLE, language="json")
     with st.form("submit", clear_on_submit=False):
         uploads = {}
         for d in datasets:
-            st.subheader(d["name"])
-            c1, c2 = st.columns(2)
-            uploads[d["name"]] = (
-                c1.file_uploader("shifts.csv", type=["csv"], key=f"s_{d['id']}"),
-                c2.file_uploader("assignments.csv", type=["csv"], key=f"a_{d['id']}"),
-            )
+            uploads[d["name"]] = st.file_uploader(f"{d['name']} roster", type=["json"], key=f"r_{d['id']}")
         note = st.text_input("Note (optional)", placeholder="e.g. CP-SAT + local search v3")
         sent = st.form_submit_button("Submit for evaluation", type="primary")
 
     if not sent:
         return
 
-    # 1. pre-check: pairs complete and readable (does not use the weekly submission)
+    # 1. pre-check: rosters readable (does not use one of the day's submissions)
     chosen, errors = [], []
     for d in datasets:
-        s, a = uploads[d["name"]]
-        if not s and not a:
+        up = uploads[d["name"]]
+        if not up:
             continue
-        if not (s and a):
-            errors.append(f"{d['name']}: upload both shifts.csv and assignments.csv.")
-            continue
-        sb, ab = s.getvalue(), a.getvalue()
+        rb = up.getvalue()
         try:
-            validator.check_format(sb, ab)
-        except (validator.FormatError, UnicodeDecodeError) as e:
+            rosters = roster_rules.check_format(rb)
+        except roster_rules.FormatError as e:
             errors.append(f"{d['name']}: {e}")
             continue
-        chosen.append((d, sb, ab))
+        chosen.append((d, rb, rosters))
     if errors:
         for e in errors:
             st.error(e)
-        st.info("Nothing was recorded; your weekly submission is unused.")
+        st.info("Nothing was recorded; this didn't count towards today's submissions.")
         return
     if not chosen:
         st.error("Upload files for at least one dataset.")
         return
     # re-check the limit at submit time (two tabs open, etc.)
-    if store.submissions_this_week(team["id"], wk) >= limit:
-        st.warning("This week's submission has already been used.")
+    if store.submissions_on_day(team["id"], day) >= limit:
+        st.warning("Today's submissions have already been used.")
         return
 
     # 2. validate and record
     results = []
     with st.spinner("Validating…"):
-        for d, sb, ab in chosen:
-            res = validator.validate(get_ds(d["name"]), sb, ab)
-            results.append((d, res, {"shifts.csv": sb, "assignments.csv": ab}))
+        for d, rb, rosters in chosen:
+            res = roster_rules.evaluate(get_ds(d["name"]), rosters)
+            results.append((d, res))  # the roster itself is not stored
     sid = store.record_submission(team["id"], note, results)
     st.session_state["last_results"] = (sid, [(d["name"], {
-        "valid": res.valid, "n_violations": len(res.violations), "coverage": res.coverage,
+        "valid": res.valid, "n_violations": res.n_violations, "coverage": res.coverage,
         "tasks_covered": res.tasks_covered, "tasks_total": res.tasks_total, "headcount": res.headcount,
         "by_resource_json": json.dumps(res.by_resource), "warnings_json": json.dumps(res.warnings),
-        "violations_json": json.dumps([v.as_dict() for v in res.violations[:5000]]),
-    }) for d, res, _ in results])
+        "violations_json": json.dumps(res.violations),
+    }) for d, res in results])
     st.rerun()
 
 
@@ -307,11 +347,12 @@ def page_admin():
 
     with t_ds:
         with st.form("add_ds", clear_on_submit=True):
-            st.write("Add or replace a dataset (same name replaces its files; rescore afterwards).")
+            st.write("Add or replace a dataset (same name replaces its files; results already recorded "
+                     "keep their scores).")
             name = st.text_input("Dataset name", placeholder="D1")
             c1, c2 = st.columns(2)
-            tf = c1.file_uploader("tasks_json", type=["json"])
-            cf = c2.file_uploader("wfo_run_configuration_json", type=["json"])
+            tf = c1.file_uploader("Unique tasks JSON (task_data_<RES>_unique_tasks.json)", type=["json"])
+            cf = c2.file_uploader("Run configuration JSON (wfo_run_configuration <n>.json)", type=["json"])
             c3, c4 = st.columns(2)
             tl = c3.number_input("Time limit (seconds)", min_value=0, value=600, step=60)
             order = c4.number_input("Display order", min_value=0, value=len(store.list_datasets()), step=1)
@@ -320,18 +361,18 @@ def page_admin():
                     st.error("Give a name and both files.")
                 else:
                     try:
-                        ds = validator.load_dataset(tf.getvalue(), cf.getvalue())
+                        ds = roster_rules.load_dataset(tf.getvalue(), cf.getvalue())
                         store.add_dataset(name.strip(), tf.getvalue(), cf.getvalue(), int(tl) or None, int(order))
-                        st.success(f"Saved {name}: {len(ds.tasks)} tasks in the horizon, "
-                                   f"{len(ds.rules)} resource(s), {ds.n_weeks} week(s), {ds.schedule_type}.")
+                        st.success(f"Saved {name}: {ds.n_tasks} unique tasks, resource {ds.resource}, "
+                                   f"{ds.n_days}-day horizon.")
                     except Exception as e:
                         st.error(f"Could not read the dataset: {e}")
         for d in store.list_datasets():
             c1, c2 = st.columns([4, 1])
             try:
                 info = get_ds(d["name"])
-                desc = (f"{len(info.tasks)} tasks · {', '.join(sorted(info.rules))} · {info.n_weeks} wk · "
-                        f"{info.schedule_type}")
+                desc = (f"{info.n_tasks} tasks · {info.resource} · {info.config.horizon_start:%Y-%m-%d} to "
+                        f"{info.config.horizon_end:%Y-%m-%d}")
             except Exception as e:
                 desc = f"error: {e}"
             c1.write(f"**{d['name']}** · {desc} · limit {d['time_limit_s'] or '—'} s · "
@@ -350,32 +391,23 @@ def page_admin():
             c1, c2 = st.columns([2, 1])
             sid = c1.selectbox("Submission", [s["id"] for s in subs],
                                format_func=lambda i: f"#{i} · " + next(s["team"] for s in subs if s["id"] == i))
-            if c2.button("Delete submission (frees the team's weekly slot)"):
+            if c2.button("Delete submission (frees one of the team's submissions for that day)"):
                 store.delete_submission(sid)
                 st.rerun()
             for r in [r for r in store.all_results() if r["submission_id"] == sid]:
                 show_result(r["dataset"], r, key=f"adm_{r['id']}")
-        st.divider()
-        if st.button("Rescore every submission with the current validator and dataset files"):
-            n = 0
-            with st.spinner("Rescoring…"):
-                for r in store.all_results():
-                    files = store.submission_files(r["team_id"], r["submission_id"], r["dataset"])
-                    if all(os.path.exists(p) for p in files.values()):
-                        res = validator.validate(get_ds(r["dataset"]), files["shifts.csv"], files["assignments.csv"])
-                        store.update_result(r["id"], res)
-                        n += 1
-            st.success(f"Rescored {n} result(s).")
+        st.caption("Uploaded rosters aren't stored, only their scores, so results can't be re-checked "
+                   "after a rule or dataset change; teams would need to resubmit.")
 
     with t_set:
         with st.form("settings"):
-            lim = st.number_input("Evaluated submissions per team per week", min_value=1, value=weekly_limit())
+            lim = st.number_input("Evaluated submissions per team per day", min_value=1, value=daily_limit())
             op = st.toggle("Submissions open", value=submissions_open())
             if st.form_submit_button("Save"):
-                store.set_setting("weekly_limit", str(int(lim)))
+                store.set_setting("daily_limit", str(int(lim)))
                 store.set_setting("open", "1" if op else "0")
                 st.success("Saved.")
-        st.caption(f"Weeks run Monday 00:00 to Sunday 23:59 in {store.TZ.key} (set PORTAL_TZ to change).")
+        st.caption(f"Days run 00:00 to 23:59 in {store.TZ.key} (set PORTAL_TZ to change).")
         if st.button("Sign out of admin"):
             st.session_state.pop("admin")
             st.rerun()
