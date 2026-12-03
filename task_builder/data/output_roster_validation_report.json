@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "tasks": "task_builder/data/task_data_DRB_unique_tasks.json",
+    "config": "task_builder/data/wfo_run_configuration 36.json",
+    "roster": "task_builder/data/output_roster.json",
+    "min_task_gap_minutes": 5
+  },
+  "resource": "DRB",
+  "valid": true,
+  "stats": {
+    "tasks": {
+      "total": 805,
+      "assigned": 788,
+      "unassigned": 17,
+      "fully_staffed": 788,
+      "partially_staffed": 0,
+      "fully_staffed_pct": 97.89
+    },
+    "resources": {
+      "required": 1588,
+      "assigned": 1555,
+      "unassigned": 33,
+      "over_assigned": 0,
+      "assigned_pct": 97.92
+    },
+    "rosters": {
+      "rosters": 51,
+      "headcount": 51,
+      "shifts": 765
+    },
+    "utilization": {
+      "horizon_days": 21,
+      "weeks": 3.0,
+      "max_working_hours_per_week": 48.0,
+      "available_hours": 7344.0,
+      "rostered_shift_hours": 7344.0,
+      "task_hours": 2974.58,
+      "utilization_pct": 40.5,
+      "shift_utilization_pct": 40.5
+    },
+    "violations_by_rule": {}
+  },
+  "violations": [],
+  "warnings": []
+}

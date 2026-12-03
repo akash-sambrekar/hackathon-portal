@@ -4,7 +4,6 @@
 .env.*
 
 # --- App runtime data (teams, submissions, SQLite DB) ---
-data/
 *.db
 *.sqlite
 *.sqlite3

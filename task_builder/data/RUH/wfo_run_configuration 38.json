@@ -1,0 +1,39 @@
+{
+    "PlanningHorizonStart": "2026-11-16T00:00:00",
+    "PlanningHorizonEnd": "2026-11-29T23:59:59",
+    "resources": [
+        {
+            "resource": "RUH",
+            "shift_configuration": {
+                "shift_restrictions": {
+                    "shift_start_restrictions": [
+                        {
+                            "start_time": "23:30",
+                            "end_time": "05:30"
+                        }
+                    ],
+                    "shift_end_restrictions": [
+                        {
+                            "start_time": "23:30",
+                            "end_time": "04:00"
+                        }
+                    ]
+                },
+                "shift_policy": {
+                    "daily": {
+                        "shift_lengths": [
+                            8
+                        ]
+                    },
+                    "weekly": {
+                        "max_working_hours": 48,
+                        "min_days_off": 1,
+                        "max_days_off": 1,
+                        "minimum_rest_between_consecutive_shifts": 12
+                    }
+                },
+                "consecutive_day_off": false
+            }
+        }
+    ]
+}
