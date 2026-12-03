@@ -15,6 +15,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe validator.py tasks.json config.json shifts.csv assignments.csv   # CLI validator
 .\.venv\Scripts\python.exe tools/make_sample.py sample_data/dataset_A                       # regenerate sample data
 .\.venv\Scripts\python.exe tools/make_sample.py sample_data/dataset_B --cyclic --seed 11
+.\.venv\Scripts\python.exe task_builder/build_unique_tasks.py                         # turnarounds -> unique tasks JSON (reads task_builder/config.ini)
+.\.venv\Scripts\python.exe validate_roster.py                                      # validate the [roster] named in task_builder/config.ini; writes <roster>_validation_report.json
+.\.venv\Scripts\python.exe validate_roster.py --roster R.json --json report.json    # other roster; report to the path given
 ```
 
 ## Layout
@@ -27,6 +30,57 @@ python -m venv .venv
 | `store.py` | SQLite + files under `DATA_DIR` (teams, datasets, submissions, results, settings). |
 | `tests/test_validator.py` | Pytest suite built on `sample_data/dataset_A` (standard) and `dataset_B` (CYCLIC). |
 | `tools/make_sample.py` | Generates a synthetic dataset plus a naive valid roster. |
+| `validate_roster.py` | Validates an optimiser roster (`output_roster.json`) against the run configuration and the unique-task file. See "Roster validator" below. Not the portal's `validator.py`. |
+| `tests/test_validate_roster.py` | One test per roster rule (inline data); the last test checks the real roster and is skipped if the files are absent. |
+| `task_builder/build_unique_tasks.py` | Standalone: expands a task-data JSON (e.g. `task_data_DRB.json`) into one unique task per (turnaround, task) pair. See below. |
+| `task_builder/readers.py` | Typed readers that ignore unknown fields: `read_run_config()` → `RunConfig`, `read_unique_tasks()` → `UniqueTaskFile`, `read_rosters()` → `list[Roster]`. `build_unique_tasks.py` reads the run configuration through it. |
+| `tests/test_readers.py` | Tests for the readers. The last test loads the real `task_builder/data/` files and is skipped if they're absent. |
+| `task_builder/config.ini` | Input folder/file, output folder/suffix, and `[resource]` (run-configuration file, grid, `include_soft`; `name` only if the run config lists several resources) for `build_unique_tasks.py`, plus `[roster]` (folder/file) for `validate_roster.py`, which takes all its inputs from here. |
+| `task_builder/data/` | Input and reference files. Not the git-ignored top-level `data/`, which is the portal's runtime `DATA_DIR`. |
+| `task_builder/data/task_data_DRB.json` | Turnwise task input for DRB. |
+| `task_builder/data/wfo_run_configuration 36.json` | DRB run configuration (DRB's shift rules). |
+| `task_builder/data/RUH/` | RUH inputs (`task_data_RUH.json`, `wfo_run_configuration 38.json`) and the builder output `task_data_RUH_unique_tasks.json` (2164 tasks). `config.ini` currently points here, with `[roster]` = `RUH/output_roster.json` (not added yet). |
+| `task_builder/data/task_data_DRB_unique_tasks.json` | DRB builder output; with `output_roster.json` it is the DRB input for `validate_roster.py`. |
+| `task_builder/data/output_roster_validation_report.json` | Report written by `validate_roster.py` (regenerated on every run). |
+| `task_builder/data/output_roster.json` | Optimiser roster to validate. Task ids are keys of `task_data_DRB_unique_tasks.json`. |
+| `task_builder/data/output_rosters_old.json` | The same roster with the UI's own task ids (keys of `Shift_Task_View.json` `tasks_details`). |
+| `task_builder/data/Shift_Task_View.json` | UI output for DRB (`tasks_details`, `rosters`), the reference for checking the builder. |
+| `tests/test_build_unique_tasks.py` | Tests for the unique-task builder (inline data, no files needed). |
+
+## Unique task builder (`task_builder/`)
+
+- Input: a JSON with `PlanningHorizon`, `Turnarounds` (each lists template ids in `Tasks`) and `Tasks` (templates: `Resource`, `Service`, `Start`, `End`, `DemandDateDelta`, `NumResources`).
+- Output: `{"PlanningHorizon": ..., "UniqueTasks": {"T1": {...}, ...}}`, keyed `T1..Tn` in turnaround order, then the turnaround's task order. Fields: `unique_turn_id`, `task_id`, `turn_id`, `service`, `start_time`, `end_time`, `date` (= reference date + `DemandDateDelta`, the start date; reference date is the date of `ScheduledArrivalTime` if the turn has an arrival flight, else of `ScheduledDepartureTime`, and also falls back to departure when the arrival time is blank, e.g. `BASE` turns), `demand` (= `NumResources`) (no `category` field; categories below are internal). If `end_time <= start_time` the task ends the next day.
+- `config.ini` paths are relative to the config file's folder. Output name is `<input stem><suffix>.json`, e.g. `task_data_DRB_unique_tasks.json` in `task_builder/data/`. Use `--config other.ini` for another dataset.
+- Filtering follows the UI's task-creation logic (the `TASK_CREATION_LOGIC.md` it was built from is no longer in the repo) and runs only when `config.ini` has a `[resource]` section (no section = every occurrence):
+  - Shift config (start/end restriction windows, shift lengths) comes from the run-configuration JSON in `[resource] run_config_file`, under `resources[]`. The resource is the run config's only one (or `[resource] name` when it lists several; unknown name = error).
+  - Only templates whose `Resource` equals that resource name exactly.
+  - Planning weeks = ceil(horizon days / 7) from the horizon start date. Earlier dates are dropped; dates inside the weeks are `normal`.
+  - The extra day (first day after the last week) uses the shift config. Start at or before the carryover cutoff = `hard`. After the cutoff and ending by the soft bound = `soft`. Anything else, and every extra-day task when there are no start restrictions, is dropped. Later dates are dropped.
+  - Carryover cutoff = first grid slot after the earliest start-restriction window (window ends inclusive). Soft bound = latest legal start before a midnight-wrapping window + the longest shift length.
+  - The UI reports soft tasks only when it covered them; `include_soft = false` leaves them out.
+- DRB check: from `wfo_run_configuration 36.json` (start restriction 23:30-05:30, end restriction 23:30-04:00, shifts 9/10 h, no overtime policy), the cutoff is 06:00 and the soft bound is 09:00. Output is then 805 tasks (787 normal, 17 hard, 1 soft), identical to `Shift_Task_View.json` `tasks_details`. Numbering differs, so compare on `unique_turn_id` + `task_id` + `date`.
+- Readers (`readers.py`) take a path, JSON text, bytes or parsed data. They keep only the fields they model, so extra fields (full UI run config, UI `coverage`/`status`, roster `employee_code`/`ot_hours`) are ignored. A missing required field raises `ValueError` naming the file and field. Run config requires the horizon, `resources[].resource`, `shift_policy.daily.shift_lengths` and `shift_policy.weekly.max_working_hours`; restrictions, days off, rest and `consecutive_day_off` default to none/0/7/0/false. Rosters: `shift: null` (or absent) is a day off. Tasks on a day off and duplicate `roster_id`s are kept as given, so `validate_roster.py` can report them.
+- An unknown task id, or a turnaround with neither arrival nor departure time, is an error (no output written).
+
+## Roster validator (`validate_roster.py`)
+
+- Inputs: unique tasks, run configuration, roster, all read with `task_builder/readers.py`. Paths come from `task_builder/config.ini` via `build_unique_tasks.read_paths()`: tasks = builder output (`[output]`), run config = `[resource]`, roster = `[roster]`, resource = `[resource] name` or the run config's only resource. `--ini` picks another config; `--tasks/--config/--roster/--resource` override single entries.
+- Violations, each a `Violation(rule, message, roster_id, date, task)` (the `rule` labels are what tests assert on):
+  - Roster shape: `Roster days` (each horizon date exactly once, weekday matches, unique `roster_id`).
+  - Per shift: `Shift start window` and `Shift end window` (inside a restriction window, bounds inclusive); `Shift length` (not an allowed length, or start-to-end span differs from `shift_length_hours`); `Minimum rest` (end of one shift to start of the next).
+  - Per 7-day week from the horizon start: `Weekly hours` (every week); `Days off` and `Consecutive days off` (full weeks only; the second only when `consecutive_day_off` is true).
+  - Tasks: `Tasks on day off`, `Unknown task`, `Duplicate task`, `Task outside shift` (bounds inclusive), `Task overlap` (same shift), `Task gap` (less than `--min-task-gap` minutes, default 5, between one task's end and the next task's start in the same shift; exactly 5 is fine).
+- Warnings, which don't make the roster invalid: `Task over-assigned` (more staff than `demand`) and `Horizon mismatch`. Under-staffed and unassigned tasks only appear in the summary.
+- Summary (`Report.stats`; printed and in the JSON report):
+  - `tasks`: total, assigned (at least one person), unassigned, fully/partially staffed.
+  - `resources`: required = sum of `demand`; assigned = staff given, capped at each task's demand; unassigned = required - assigned; over_assigned = extra staff.
+  - `rosters`: rosters, headcount (rosters with a shift), shifts.
+  - `utilization`: available hours = headcount x `max_working_hours` x horizon days / 7; task hours = task durations summed over every assignment; `utilization_pct` = task / available hours; `shift_utilization_pct` = task / rostered shift hours.
+- JSON report: `<roster stem>_validation_report.json` next to the roster, or `--json PATH`. It holds `inputs` (paths relative to the repo, `min_task_gap_minutes`), `resource`, `valid`, `stats`, `violations`, `warnings`.
+- A shift or task ends the next day when its end is at or before its start. Exit codes: 0 valid, 1 violations, 2 unreadable input.
+- Current DRB roster: VALID, headcount 51, 788/805 tasks fully staffed, 17 unassigned (the UI's `UNASSIGNED`); resources 1555/1588 (33 unassigned); utilization 40.5% (2974.58 task h of 7344 h = 51 x 48 x 3). It sits exactly on the limits for rest (12 h), weekly hours (48 h), task-at-shift-boundary and the 5-minute task gap (34 pairs), so inclusive bounds matter.
+- Adding a rule: emit a `Violation` in `validate()`, add a mutation case to `test_rule_detected`, and update the module docstring and this list.
 
 ## Competition rules (`validator.py`)
 
