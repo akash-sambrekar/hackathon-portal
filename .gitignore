@@ -41,3 +41,4 @@ desktop.ini
 # --- Personal Claude Code settings (CLAUDE.md stays shared) ---
 .claude/settings.local.json
 CLAUDE.local.md
+.neon
