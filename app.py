@@ -2,6 +2,7 @@
 
 Run:  streamlit run app.py
 Admin password: PORTAL_ADMIN_PASSWORD env var, or admin_password in .streamlit/secrets.toml
+Database: database_url in .streamlit/secrets.toml, or PORTAL_DATABASE_URL; local SQLite if neither is set
 """
 
 from __future__ import annotations
@@ -18,30 +19,38 @@ import roster_rules
 import store
 
 st.set_page_config(page_title="Rostering Hackathon", page_icon="🛫", layout="wide")
-store.init()
 
 
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
-def admin_password() -> str | None:
+def secret(key: str) -> str | None:
     try:
-        pw = st.secrets.get("admin_password")
-    except Exception:
-        pw = None
-    return pw or os.environ.get("PORTAL_ADMIN_PASSWORD")
+        return st.secrets.get(key)
+    except Exception:  # no secrets.toml
+        return None
 
 
-@st.cache_resource(show_spinner="Loading dataset…")
-def load_ds(name: str, mtime: float):
-    tasks, config = store.dataset_files(name)
-    return roster_rules.load_dataset(tasks, config)
+def admin_password() -> str | None:
+    return secret("admin_password") or os.environ.get("PORTAL_ADMIN_PASSWORD")
+
+
+try:
+    store.init(secret("database_url"))
+except Exception as e:
+    st.error(f"Can't connect to the database ({type(e).__name__}). Check `database_url` in the app's secrets.")
+    st.stop()
+
+
+@st.cache_resource(show_spinner="Loading dataset…", max_entries=20)
+def load_ds(name: str, version: str | None):
+    return roster_rules.load_dataset(*store.dataset_data(name))
 
 
 def get_ds(name: str):
-    tasks, config = store.dataset_files(name)
-    mtime = max(os.path.getmtime(tasks), os.path.getmtime(config))
-    return load_ds(name, mtime)
+    """Parsed dataset; reloaded when its files are replaced (``updated_at`` changes)."""
+    version = next((d["updated_at"] for d in store.list_datasets() if d["name"] == name), None)
+    return load_ds(name, version)
 
 
 DEFAULT_DAILY_LIMIT = 10
@@ -210,12 +219,12 @@ def page_submit():
         st.caption("Each dataset has a unique-task file (tasks keyed `T1`, `T2`, …) and a run configuration "
                    "(planning horizon and shift rules).")
         for d in datasets:
-            tasks, config = store.dataset_files(d["name"])
+            tasks, config = store.dataset_data(d["name"])
             c1, c2, c3 = st.columns([2, 2, 2])
             c1.write(f"**{d['name']}**" + (f" · time limit {d['time_limit_s']} s" if d["time_limit_s"] else ""))
-            c2.download_button("Unique tasks JSON", open(tasks, "rb").read(),
+            c2.download_button("Unique tasks JSON", tasks,
                                file_name=f"{d['name']}_unique_tasks.json", key=f"t_{d['id']}")
-            c3.download_button("Run configuration JSON", open(config, "rb").read(),
+            c3.download_button("Run configuration JSON", config,
                                file_name=f"{d['name']}_run_configuration.json", key=f"c_{d['id']}")
 
     if not submissions_open():

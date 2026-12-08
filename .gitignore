@@ -3,7 +3,8 @@
 .env
 .env.*
 
-# --- App runtime data (teams, submissions, SQLite DB) ---
+# --- App runtime data (local SQLite DB, old dataset files) ---
+data/
 *.db
 *.sqlite
 *.sqlite3
@@ -40,3 +41,4 @@ desktop.ini
 # --- Personal Claude Code settings (CLAUDE.md stays shared) ---
 .claude/settings.local.json
 CLAUDE.local.md
+.neon

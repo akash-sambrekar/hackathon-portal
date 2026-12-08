@@ -28,8 +28,9 @@ python -m venv .venv
 | `roster_rules.py` | **What the app calls to validate.** Glue around `validate_roster.py`: `load_dataset(tasks, config)` → `Dataset` (run config must list exactly one resource), `check_format(bytes)` (raises `FormatError`), `evaluate(ds, roster)` → `Result` with the fields `store.py` and `leaderboard.py` use. |
 | `validator.py` | The old CSV rules (`shifts.csv` + `assignments.csv`). No longer used by the app; kept with its tests and `sample_data/`. |
 | `leaderboard.py` | Ranking (pandas). `per_dataset()` and `overall()`. |
-| `store.py` | SQLite + files under `DATA_DIR` (teams, datasets, submissions, results, settings). |
-| `tests/test_roster_rules.py` | Tests for `roster_rules.py` (inline data from `test_validate_roster.py`), a store round trip (checks no upload is written to disk), the daily limit, and the real DRB roster (skipped if absent). |
+| `store.py` | SQLAlchemy storage for teams, datasets (including their JSON files), submissions, results, settings: Postgres (Neon) when deployed, SQLite under `DATA_DIR` locally. |
+| `tests/test_roster_rules.py` | Tests for `roster_rules.py` (inline data from `test_validate_roster.py`), a store round trip (checks nothing but the database is written), dataset replace, upgrading an old file-based SQLite database, URL handling, the daily limit, and the real DRB roster (skipped if absent). |
+| `tests/test_store_postgres.py` | `store.py` against real Postgres, in a throwaway schema it drops afterwards. Skipped unless `PORTAL_TEST_DATABASE_URL` is set. |
 | `tests/test_validator.py` | Tests for the old CSV `validator.py`, on `sample_data/dataset_A` (standard) and `dataset_B` (CYCLIC). |
 | `tools/make_sample.py` | Generates a synthetic dataset plus a naive valid roster. |
 | `validate_roster.py` | Validates an optimiser roster (`output_roster.json`) against the run configuration and the unique-task file. See "Roster validator" below. Not the portal's `validator.py`. |
@@ -87,7 +88,7 @@ python -m venv .venv
 
 ## Competition rules (`roster_rules.py` + `validate_roster.py`)
 
-- Dataset (Admin → Datasets): a unique-task JSON (`task_data_<RES>_unique_tasks.json`) and a run configuration (`wfo_run_configuration <n>.json`) listing exactly one resource. Stored as `tasks.json` / `config.json` under `DATA_DIR/datasets/<name>/`.
+- Dataset (Admin → Datasets): a unique-task JSON (`task_data_<RES>_unique_tasks.json`) and a run configuration (`wfo_run_configuration <n>.json`) listing exactly one resource. Both files are stored as uploaded in the `datasets` table (`tasks_json`, `config_json`); `updated_at` changes when they are replaced, which reloads the app's cached copy.
 - Submission: one roster JSON per dataset. It is validated in memory and **never written to disk** (to avoid data pile-up); only the result row is stored. Changing the roster format breaks every participant's output, so treat it as a breaking change.
 - A roster is **valid** only if `validate_roster.validate()` reports zero violations. `roster_rules.FormatError` is only for files that can't be read at all (not JSON, wrong shape, missing required field, empty list). The app rejects those *without* counting them towards the team's daily limit.
 - Stored violations are `validate_roster.Violation` dicts (`rule, message, roster_id, date, task`); the first 5000 are kept, `n_violations` is the full count. The `validate_roster` summary (`stats`) is stored inside `by_resource_json` under the resource name and shown as metrics.
@@ -104,8 +105,10 @@ python -m venv .venv
 
 ## Storage and config (`store.py`)
 
-- `DATA_DIR` = `$PORTAL_DATA_DIR` or `./data`; it holds `portal.db` and `datasets/<name>/{tasks,config}.json`. Uploaded rosters are not stored (a `submissions/` folder only exists from older versions; deleting a submission or team removes its files).
-- Schema is `CREATE TABLE IF NOT EXISTS` with no migrations. Adding a column needs an explicit `ALTER TABLE` path, or existing databases will break.
+- Database: `database_url` in `.streamlit/secrets.toml` (passed to `store.init()` by `app.py`), else `$PORTAL_DATABASE_URL`, else SQLite at `DATA_DIR/portal.db` (`DATA_DIR` = `$PORTAL_DATA_DIR` or `./data`). `postgres://`/`postgresql://` URLs are switched to the psycopg 3 driver (`store.normalize_url`).
+- The app writes nothing to disk except that local SQLite file: dataset files live in the database and uploaded rosters are not stored. `init()` upgrades older SQLite databases (adds the dataset-file columns and loads files from `DATA_DIR/datasets/<name>/`). A `submissions/` folder only exists from older versions; deleting a submission or team removes its files.
+- All SQL must run on **both SQLite and Postgres**: named `:params` via `sa.text`, list every non-aggregated column in `GROUP BY`, no SQLite-only functions. Run `tests/test_store_postgres.py` against a Postgres URL after changing SQL.
+- Schema is the SQLAlchemy `metadata` in `store.py`; `create_all` only creates missing tables. Adding a column needs an `ALTER TABLE` step in `store._upgrade()`, or existing databases (local and Neon) will break.
 - Always use parameterised SQL (`?` placeholders).
 - Submission limit is per team per calendar day (00:00 to 23:59) in `$PORTAL_TZ` (default `Asia/Kolkata`), counted on the date part of `submitted_at` (`store.submissions_on_day`). Settings: `daily_limit` (default 10) and `open`. The old `weekly_limit` setting is ignored; `week_key` is still written to `submissions` and shown in Admin.
 - Team access codes are stored only as salted PBKDF2 hashes; the plain code is shown once.
@@ -114,11 +117,11 @@ python -m venv .venv
 ## Deployment
 
 - Hosted on Streamlit Community Cloud from `main`; every push to `main` redeploys. Use a branch and a PR for anything not ready.
-- Community Cloud storage is **ephemeral**: `data/` (teams, datasets, submissions) is wiped on restart, sleep, or redeploy. Don't rely on it for the real event without a persistent host or an external database.
-- The deployed admin password is set in the Community Cloud app's **Secrets** settings, not in the repo.
+- Community Cloud's disk is **wiped** on restart, sleep, or redeploy, so the deployed app keeps all data in **Neon Postgres**. Without `database_url` it would silently fall back to SQLite on that disk and lose everything again.
+- The deployed `admin_password` and `database_url` are set in the Community Cloud app's **Secrets** settings, not in the repo.
 
 ## Don'ts
 
-- Never commit `.streamlit/secrets.toml`, `.env`, `data/`, or any `*.db` (all git-ignored). Never put passwords or team codes in code, docs, or commit messages.
+- Never commit `.streamlit/secrets.toml`, `.env`, `data/`, a database URL, or any `*.db` (all git-ignored). Never put passwords or team codes in code, docs, or commit messages.
 - Don't add Streamlit-specific code to `validate_roster.py`, `roster_rules.py` or `validator.py`: they must run without Streamlit.
 - Don't add dependencies without adding them to `requirements.txt`.

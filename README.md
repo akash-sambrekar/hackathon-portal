@@ -10,7 +10,9 @@ export PORTAL_ADMIN_PASSWORD='choose-one'   # or .streamlit/secrets.toml (see th
 streamlit run app.py
 ```
 
-Optional env vars: `PORTAL_DATA_DIR` (default `./data`), `PORTAL_TZ` (default `Asia/Kolkata`; the daily submission count resets at 00:00 in this zone).
+Data is kept in one SQL database. Locally that is SQLite at `./data/portal.db`; for a hosted copy set `database_url` (e.g. a Neon Postgres connection string) in `.streamlit/secrets.toml` or the host's secrets, or the `PORTAL_DATABASE_URL` env var. On Streamlit Community Cloud this is required: its disk is wiped on every restart.
+
+Optional env vars: `PORTAL_DATA_DIR` (default `./data`, local SQLite only), `PORTAL_TZ` (default `Asia/Kolkata`; the daily submission count resets at 00:00 in this zone).
 
 ## Organiser setup (Admin page)
 
@@ -63,5 +65,5 @@ python -m pytest -q tests
 
 ## Notes
 
-- Built for a single server process (SQLite). For many concurrent users, put it behind one instance or move to Postgres.
+- SQLite is fine for local use; the hosted app uses Postgres (`database_url`). `python -m pytest -q tests/test_store_postgres.py` with `PORTAL_TEST_DATABASE_URL` set checks a Postgres database without touching the app's tables.
 - The quality bar against the best-known solution isn't implemented yet.
