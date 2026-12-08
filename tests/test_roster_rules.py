@@ -66,32 +66,95 @@ def test_evaluate_invalid_keeps_violations():
     json.dumps(r.violations)  # stored as JSON
 
 
-def test_store_round_trip(tmp_path, monkeypatch):
+@pytest.fixture
+def fresh_store(tmp_path, monkeypatch):
+    """``store`` on an empty SQLite database in tmp_path (never a real database from the environment)."""
     monkeypatch.setenv("PORTAL_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("PORTAL_DATABASE_URL", raising=False)
     import store
     store = importlib.reload(store)
+    yield store
+    if store._engine is not None:
+        store._engine.dispose()
+    monkeypatch.delenv("PORTAL_DATA_DIR")
+    importlib.reload(store)
+
+
+def test_store_round_trip(fresh_store, tmp_path):
+    store = fresh_store
     store.init()
     store.add_team("A")
     store.add_dataset("D1", _bytes(TASKS), _bytes(CONFIG), None)
     team = store.list_teams()[0]
     ds_row = store.list_datasets()[0]
+    assert "tasks_json" not in ds_row  # file contents only via dataset_data()
     rb = _bytes([_roster()])
-    res = rr.evaluate(rr.load_dataset(*store.dataset_files("D1")), rb)
+    res = rr.evaluate(rr.load_dataset(*store.dataset_data("D1")), rb)
     store.record_submission(team["id"], "", [(ds_row, res)])
     row = store.all_results()[0]
     assert (row["valid"], row["tasks_covered"], row["tasks_total"], row["headcount"]) == (1, 2, 6, 1)
-    # the uploaded roster is not written anywhere: only the database and the dataset files exist
-    assert not (tmp_path / "submissions").exists()
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["datasets", "portal.db"]
-    monkeypatch.delenv("PORTAL_DATA_DIR")
-    importlib.reload(store)
+    sub = store.list_submissions()[0]
+    assert (sub["team"], sub["n_datasets"], sub["n_valid"]) == ("A", 1, 1)
+    # nothing but the database is written: no roster uploads, no dataset files
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["portal.db"]
 
 
-def test_daily_submission_count(tmp_path, monkeypatch):
-    from datetime import datetime, timedelta, timezone
-    monkeypatch.setenv("PORTAL_DATA_DIR", str(tmp_path))
+def test_dataset_replace(fresh_store):
+    store = fresh_store
+    store.add_dataset("D1", _bytes(TASKS), _bytes(CONFIG), 600, 0)
+    first = store.list_datasets()[0]
+    cfg = copy.deepcopy(CONFIG)
+    cfg["note"] = "changed"
+    store.add_dataset("D1", _bytes(TASKS), _bytes(cfg), 300, 1)
+    (row,) = store.list_datasets()
+    assert (row["id"], row["time_limit_s"], row["sort_order"]) == (first["id"], 300, 1)
+    assert json.loads(store.dataset_data("D1")[1])["note"] == "changed"
+    with pytest.raises(ValueError, match="no files"):
+        store.dataset_data("nope")
+
+
+def test_upgrade_old_sqlite_database(fresh_store, tmp_path):
+    """A database from the file-based version gets the new columns and its dataset files loaded."""
+    import sqlite3
+    store = fresh_store
+    c = sqlite3.connect(tmp_path / "portal.db")
+    c.executescript("""
+        CREATE TABLE teams (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, code_salt TEXT NOT NULL,
+                            code_hash TEXT NOT NULL, created_at TEXT NOT NULL);
+        CREATE TABLE datasets (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, time_limit_s INTEGER,
+                               active INTEGER NOT NULL DEFAULT 1, sort_order INTEGER NOT NULL DEFAULT 0,
+                               created_at TEXT NOT NULL);
+        INSERT INTO teams VALUES (1, 'Old team', 's', 'h', '2026-12-01T10:00:00+05:30');
+        INSERT INTO datasets(id, name, created_at) VALUES (1, 'DRB', '2026-12-01T10:00:00+05:30');
+        INSERT INTO datasets(id, name, created_at) VALUES (2, 'GONE', '2026-12-01T10:00:00+05:30');""")
+    c.commit()
+    c.close()
+    d = tmp_path / "datasets" / "DRB"
+    d.mkdir(parents=True)
+    (d / "tasks.json").write_bytes(_bytes(TASKS))
+    (d / "config.json").write_bytes(_bytes(CONFIG))
+    store.init()
+    assert [t["name"] for t in store.list_teams()] == ["Old team"]
+    assert rr.load_dataset(*store.dataset_data("DRB")).n_tasks == 6
+    assert store.list_datasets()[0]["updated_at"] == "2026-12-01T10:00:00+05:30"
+    with pytest.raises(ValueError):  # files missing on disk: reported, not a crash at start-up
+        store.dataset_data("GONE")
+
+
+@pytest.mark.parametrize("url, expected", [
+    ("postgresql://u:p@host/db?sslmode=require", "postgresql+psycopg://u:p@host/db?sslmode=require"),
+    ("postgres://u:p@host/db", "postgresql+psycopg://u:p@host/db"),
+    (" postgresql+psycopg://u:p@host/db ", "postgresql+psycopg://u:p@host/db"),
+    ("sqlite:///x.db", "sqlite:///x.db"),
+])
+def test_normalize_url(url, expected):
     import store
-    store = importlib.reload(store)
+    assert store.normalize_url(url) == expected
+
+
+def test_daily_submission_count(fresh_store, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    store = fresh_store
     store.init()
     store.add_team("A")
     store.add_team("B")
@@ -109,8 +172,6 @@ def test_daily_submission_count(tmp_path, monkeypatch):
     local = datetime(2026, 12, 3, 23, 0, tzinfo=store.TZ)
     assert store.day_key(local.astimezone(timezone.utc)) == "2026-12-03"
     assert store.day_key(local + timedelta(hours=2)) == "2026-12-04"
-    monkeypatch.delenv("PORTAL_DATA_DIR")
-    importlib.reload(store)
 
 
 def test_real_drb_roster():
